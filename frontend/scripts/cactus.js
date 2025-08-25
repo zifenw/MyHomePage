@@ -23,7 +23,7 @@ export default class Cactus {
         randomNumber(CURRENT_MIN_CACTUS_INTERVAL, MAX_CACTUS_INTERVAL),
         () => {
           const newCactusEl = document.createElement("img");
-          newCactusEl.src = "./images/cactus.png";
+          newCactusEl.src = "../images/cactus.png";
           newCactusEl.classList.add("cactus");
           document.querySelector(".game").append(newCactusEl);
 

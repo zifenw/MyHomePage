@@ -1,7 +1,7 @@
 import { Timer } from "./utils.js";
 
 const NEXT_SPRITE_TIME = 150;
-const SPRITE_NAME_PREFIX = "./images/dino-run-";
+const SPRITE_NAME_PREFIX = "../images/dino-run-";
 const TOTAL_SPRITES_COUNT = 2;
 const MAX_Y_VELOCITY = 13;
 const GRAVITY = 0.05;
@@ -27,7 +27,7 @@ export default class Dino {
     else
       this.#timer = new Timer(NEXT_SPRITE_TIME, () => {
         if (this.#isJumping) {
-          this.elem.src = "./images/dino-stationary.png";
+          this.elem.src = "../images/dino-stationary.png";
           return;
         }
 
@@ -78,5 +78,5 @@ export default class Dino {
 
   rect = () => this.elem.getBoundingClientRect();
 
-  die = () => (this.elem.src = "./images/dino-lose.png");
+  die = () => (this.elem.src = "../images/dino-lose.png");
 }

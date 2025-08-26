@@ -1,0 +1,4 @@
+backend/db/*.db
+backend/db/*.db-journal
+backend/db/*.sqlite
+backend/db/*.sqlite3

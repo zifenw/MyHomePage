@@ -81,6 +81,29 @@
           },
         });
     </script>
+
+    <footer class="footer">
+        <p class="visit-line">
+            Site visits: <span id="visit-count">--</span>
+        </p>
+    </footer>
+
+    <script>
+        (async () => {
+            try {
+                const res = await fetch('/api/visit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ page: 'home' })
+                });
+                const data = await res.json();
+                const el = document.getElementById('visit-count');
+                if (el) el.textContent = data.pageVisits;
+            } catch (e) {
+                console.error('visit counter failed', e);
+            }
+        })();
+    </script>
   
 </body>
 

@@ -91,7 +91,8 @@
     <script>
         (async () => {
             try {
-                const res = await fetch('/api/visit', {
+                //const res = await fetch('/api/visit', {
+                const res = await fetch("http://localhost:3000/api/visit", {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ page: 'home' })

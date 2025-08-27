@@ -17,8 +17,11 @@ app.use(express.json());
 // 3. 静态文件服务配置
 //__dirname 永远表示 当前运行的 JS 文件所在的目录。
 const STATIC_ROOT = path.join(__dirname, '..', 'frontend');
+// 让 Express 处理 css、js、images 等资源
 app.use(express.static(STATIC_ROOT, { extensions: ['html'] }));
 
+// 单独让 public 里的 html 页面可以访问
+app.use(express.static(path.join(STATIC_ROOT, 'public')));
 
 
 // 4. 数据库初始化

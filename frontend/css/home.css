@@ -26,7 +26,6 @@ body {
     justify-content: space-between;
     align-items: center;
     z-index: 100;
-
 }
 
 .logo {
@@ -167,8 +166,7 @@ body {
     font-weight: 600;
     transition: 0.5s ease;
     opacity: 0;
-    animation: slideUp 1s ease forwards;
-    animation-delay: 2s;
+    animation: slideLeft 2s ease forwards;
 }
 
 .btn:hover {
@@ -182,6 +180,19 @@ body {
     color: #6f63d4;
     border: 2px solid #6f63d4;
     /*边框*/
+}
+
+.footer {
+    position: fixed;
+    bottom: 0;          /* 固定在页面底部 */
+    left: 0;
+    width: 100%;        /* 占满宽度 */
+    padding: 10px 10%; /* 根据需要调整内边距 */
+    background: transparent;
+    color: white;
+    text-align: left;
+    z-index: 99;        /* 保证比内容高，但低于 header（100） */
+    animation: slideUp 1s ease forwards;
 }
 
 /*animation*/

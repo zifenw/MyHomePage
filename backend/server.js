@@ -84,6 +84,44 @@ app.get('/', (_req, res) => {
 
 // 8. 服务器启动
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`✅ Server running at http://localhost:${PORT}`);
 });
+
+// 9. 命令行交互功能
+const readline = require('readline');
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+// 监听用户输入
+  rl.on('line', (input) => {
+    const cmd = input.trim().toLowerCase();
+    if (cmd === 'quit' || cmd === 'exit') {
+      shutdown();
+    } else if (cmd === 'status') {
+      console.log('✅ Server is running at http://localhost:' + PORT);
+    } else {
+      console.log(`⚠️ Unknown command: ${cmd}`);
+    }
+  });
+
+  rl.on('SIGINT', () => {
+    console.log('\n⛔ Caught SIGINT inside readline');
+    shutdown();
+  });  
+// 提示用户可用命令
+console.log('Type "quit" or "exit" to stop the server, "status" to check status.');
+
+function shutdown() {
+  console.log('🛑 Shutting down server...');
+  server.close(() => {
+    console.log('🛑 HTTP server closed');
+    db.close(() => {
+      console.log('📦 SQLite database closed');
+      process.exit(0);
+    });
+  });
+}

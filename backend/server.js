@@ -34,6 +34,8 @@ const db = new sqlite3.Database(dbPath);
 // 5. 数据库表结构创建
 db.serialize(() => {
   db.run('PRAGMA journal_mode = WAL');
+
+  // 访问计数
   db.run(`
     CREATE TABLE IF NOT EXISTS counters (
       page   TEXT PRIMARY KEY,
@@ -47,6 +49,19 @@ db.serialize(() => {
     )
   `);
   db.run(`INSERT OR IGNORE INTO totals(id, visits) VALUES (1, 0)`);
+
+  // 新增：前端展示的动态词汇
+  db.run(`
+    CREATE TABLE IF NOT EXISTS intro_texts (
+      id     INTEGER PRIMARY KEY AUTOINCREMENT,
+      text   TEXT NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1
+    )
+  `);
+
+  // 默认初始化几条记录（只插一次）
+  db.run(`INSERT OR IGNORE INTO intro_texts(id, text) VALUES (1, 'Zifeng Wang')`);
+  db.run(`INSERT OR IGNORE INTO intro_texts(id, text) VALUES (2, '[ˌtsiːˈfʌŋ wæŋ]')`);
 });
 
 // 6.  API端点设计 自增并返回计数
@@ -81,6 +96,53 @@ app.get('/', (_req, res) => {
   // 示例：如果你的首页文件是 <root>/public/home.html：
   res.sendFile(path.join(STATIC_ROOT, 'public', 'home.html'));
 });
+
+// ============================
+// Typed Strings API
+// ============================
+
+// 获取所有 typed strings
+app.get('/api/typed', (req, res) => {
+  db.all('SELECT * FROM intro_texts', [], (err, rows) => {
+    if (err) {
+      console.error('❌ Error fetching typed strings:', err.message);
+      res.status(500).json({ error: 'Database error' });
+    } else {
+      res.json(rows.map(r => ({ id: r.id, text: r.text })));
+    }
+  });
+});
+
+// 添加新的字符串
+app.post('/api/typed', (req, res) => {
+  const { text } = req.body;
+  if (!text) return res.status(400).json({ error: 'Text is required' });
+
+  db.run('INSERT INTO intro_texts (text) VALUES (?)', [text], function(err) {
+    if (err) {
+      console.error('❌ Error inserting typed string:', err.message);
+      res.status(500).json({ error: 'Database error' });
+    } else {
+      res.json({ id: this.lastID, text });
+    }
+  });
+});
+
+// 删除一个字符串
+app.delete('/api/typed/:id', (req, res) => {
+  const { id } = req.params;
+  db.run('DELETE FROM intro_texts WHERE id = ?', [id], function(err) {
+    if (err) {
+      console.error('❌ Error deleting typed string:', err.message);
+      res.status(500).json({ error: 'Database error' });
+    } else if (this.changes === 0) {
+      res.status(404).json({ error: 'Not found' });
+    } else {
+      res.json({ success: true });
+    }
+  });
+});
+
 
 // 8. 服务器启动
 const PORT = process.env.PORT || 3000;

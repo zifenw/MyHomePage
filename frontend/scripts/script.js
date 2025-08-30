@@ -66,9 +66,27 @@ function renderTagList(tags) {
     delBtn.textContent = "×";
     delBtn.classList.add("delete-tag-btn");
 
+    // delBtn.addEventListener("click", async () => {
+    //   await fetch(`/api/typed/${tag.id}`, { method: "DELETE" });
+    //   reloadTyped();
+    // });
+
     delBtn.addEventListener("click", async () => {
-      await fetch(`/api/typed/${tag.id}`, { method: "DELETE" });
-      reloadTyped();
+    const password = document.getElementById("adminPassword").value.trim();
+    if (!password) return alert("❌ 请输入管理员密码");
+
+    const res = await fetch(`/api/typed/${tag.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+        reloadTyped(); // ✅ 删除成功后刷新
+    } else {
+        alert("❌ " + data.error);
+    }
     });
 
     span.appendChild(delBtn);
@@ -79,17 +97,32 @@ function renderTagList(tags) {
 // Modal 控制
 // ============================
 document.getElementById("addTagBtn").addEventListener("click", async () => {
-  const input = document.getElementById("newTagInput");
-  const text = input.value.trim();
-  if (text) {
-    await fetch("/api/typed", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text })
+//   const input = document.getElementById("newTagInput");
+//   const text = input.value.trim();
+//   if (text) {
+//     await fetch("/api/typed", {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ text })
+//     });
+//     input.value = "";
+//     reloadTyped();
+//   }
+    const text = document.getElementById("newTagInput").value.trim();
+    const password = document.getElementById("adminPassword").value.trim();
+    if (!text || !password) return alert("请输入tag和密码");
+
+    const res = await fetch("/api/typed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, password })
     });
-    input.value = "";
-    reloadTyped();
-  }
+    const data = await res.json();
+    if (res.ok) {
+        reloadTyped(); // 刷新tag
+    } else {
+        alert("❌ " + data.error);
+    }
 });
 
 document.getElementById("closeModal").addEventListener("click", () => {
@@ -110,10 +143,26 @@ document.addEventListener("mouseup", function(e) {
   }
 });
 
-function showEditButton(x, y) {
+// function showEditButton(x, y) {
+//   const btn = document.getElementById("editTagBtn");
+//   btn.style.top = `${y + 10}px`;
+//   btn.style.left = `${x + 10}px`;
+//   btn.style.display = "block";
+// }
+
+function showEditButton() {
   const btn = document.getElementById("editTagBtn");
-  btn.style.top = `${y + 10}px`;
-  btn.style.left = `${x + 10}px`;
+  const multipleText = document.querySelector(".multiple-text");
+
+  if (!multipleText) return;
+
+  // 获取 multiple-text 在页面上的位置
+  const rect = multipleText.getBoundingClientRect();
+
+  // 固定在 h3 的正上方
+  btn.style.position = "absolute";
+  btn.style.top = `${window.scrollY + rect.top - 40}px`; // 距离上方40px
+  btn.style.left = `${window.scrollX + rect.left}px`;     // 对齐左边
   btn.style.display = "block";
 }
 

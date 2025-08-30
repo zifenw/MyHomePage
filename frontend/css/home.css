@@ -204,7 +204,7 @@ body {
 } */
 
 /* Edit Tags 按钮 */
-#editTagBtn {
+/* #editTagBtn {
   display: none;
   position: absolute;
   z-index: 1000;
@@ -216,10 +216,27 @@ body {
   cursor: pointer;
   font-size: 0.9rem;
   transition: background 0.2s;
+} */
+ #editTagBtn {
+  display: none;
+  position: absolute;
+  z-index: 1500;
+  padding: 6px 10px;
+  /* background: #4a90e2; */
+  background: rgba(74, 144, 226, 0.7); /* 半透明背景 */
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
 }
 
-#editTagBtn:hover {
+/* #editTagBtn:hover {
   background: #357abd;
+} */
+#editTagBtn:hover {
+  background: rgba(74, 144, 226, 0.9); /* hover 时更清晰 */
 }
 
 /* Modal */
@@ -284,7 +301,7 @@ body {
 }
 
 /* 输入框和按钮 */
-#newTagInput {
+#newTagInput, #adminPassword {
   width: calc(100% - 90px);
   padding: 6px;
   margin-top: 10px;

@@ -62,7 +62,18 @@ db.serialize(() => {
   // 默认初始化几条记录（只插一次）
   db.run(`INSERT OR IGNORE INTO intro_texts(id, text) VALUES (1, 'Zifeng Wang')`);
   db.run(`INSERT OR IGNORE INTO intro_texts(id, text) VALUES (2, '[ˌtsiːˈfʌŋ wæŋ]')`);
-});
+
+  // 管理员用户表
+  db.run(`
+    CREATE TABLE IF NOT EXISTS admins (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password TEXT NOT NULL
+    )
+  `);
+  db.run(`INSERT OR IGNORE INTO admins (name, email, password) VALUES ('Zifeng', 'zifenw@uw.edu', '2442')`);
+}); 
 
 // 6.  API端点设计 自增并返回计数
 app.post('/api/visit', (req, res) => {
@@ -113,36 +124,83 @@ app.get('/api/typed', (req, res) => {
   });
 });
 
-// 添加新的字符串
-app.post('/api/typed', (req, res) => {
-  const { text } = req.body;
-  if (!text) return res.status(400).json({ error: 'Text is required' });
+// // 添加新的字符串
+// app.post('/api/typed', (req, res) => {
+//   const { text } = req.body;
+//   if (!text) return res.status(400).json({ error: 'Text is required' });
 
-  db.run('INSERT INTO intro_texts (text) VALUES (?)', [text], function(err) {
-    if (err) {
-      console.error('❌ Error inserting typed string:', err.message);
-      res.status(500).json({ error: 'Database error' });
-    } else {
-      res.json({ id: this.lastID, text });
-    }
+//   db.run('INSERT INTO intro_texts (text) VALUES (?)', [text], function(err) {
+//     if (err) {
+//       console.error('❌ Error inserting typed string:', err.message);
+//       res.status(500).json({ error: 'Database error' });
+//     } else {
+//       res.json({ id: this.lastID, text });
+//     }
+//   });
+// });
+
+// // 删除一个字符串
+// app.delete('/api/typed/:id', (req, res) => {
+//   const { id } = req.params;
+//   db.run('DELETE FROM intro_texts WHERE id = ?', [id], function(err) {
+//     if (err) {
+//       console.error('❌ Error deleting typed string:', err.message);
+//       res.status(500).json({ error: 'Database error' });
+//     } else if (this.changes === 0) {
+//       res.status(404).json({ error: 'Not found' });
+//     } else {
+//       res.json({ success: true });
+//     }
+//   });
+// });
+// 验证管理员密码
+function checkAdminPassword(password, callback) {
+  db.get('SELECT * FROM admins WHERE password = ?', [password], (err, row) => {
+    if (err) return callback(err, null);
+    callback(null, !!row);
+  });
+}
+
+// 添加新的字符串（需要密码）
+app.post('/api/typed', (req, res) => {
+  const { text, password } = req.body;
+  if (!text || !password) return res.status(400).json({ error: 'Text and password required' });
+
+  checkAdminPassword(password, (err, ok) => {
+    if (err) return res.status(500).json({ error: 'Database error' });
+    if (!ok) return res.status(403).json({ error: 'Invalid password' });
+
+    db.run('INSERT INTO intro_texts (text) VALUES (?)', [text], function(err) {
+      if (err) {
+        res.status(500).json({ error: 'Database error' });
+      } else {
+        res.json({ id: this.lastID, text });
+      }
+    });
   });
 });
 
-// 删除一个字符串
+// 删除字符串（需要密码）
 app.delete('/api/typed/:id', (req, res) => {
   const { id } = req.params;
-  db.run('DELETE FROM intro_texts WHERE id = ?', [id], function(err) {
-    if (err) {
-      console.error('❌ Error deleting typed string:', err.message);
-      res.status(500).json({ error: 'Database error' });
-    } else if (this.changes === 0) {
-      res.status(404).json({ error: 'Not found' });
-    } else {
-      res.json({ success: true });
-    }
+  const { password } = req.body;
+  if (!password) return res.status(400).json({ error: 'Password required' });
+
+  checkAdminPassword(password, (err, ok) => {
+    if (err) return res.status(500).json({ error: 'Database error' });
+    if (!ok) return res.status(403).json({ error: 'Invalid password' });
+
+    db.run('DELETE FROM intro_texts WHERE id = ?', [id], function(err) {
+      if (err) {
+        res.status(500).json({ error: 'Database error' });
+      } else if (this.changes === 0) {
+        res.status(404).json({ error: 'Not found' });
+      } else {
+        res.json({ success: true });
+      }
+    });
   });
 });
-
 
 // 8. 服务器启动
 const PORT = process.env.PORT || 3000;
@@ -187,3 +245,5 @@ function shutdown() {
     });
   });
 }
+
+
